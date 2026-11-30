@@ -1,0 +1,102 @@
+{
+  "rewrites": [
+    {
+      "source": "/dds/:slug",
+      "destination": "/api/short?slug=:slug"
+    },
+    {
+      "source": "/codelab/preview/:alias/:project/:id",
+      "destination": "/api/codelab?k=preview&id=:id"
+    },
+    {
+      "source": "/codelab/p/:alias/:project/:id",
+      "destination": "/api/codelab?k=p&id=:id"
+    },
+    {
+      "source": "/b/:id",
+      "destination": "/api/b?id=:id"
+    },
+    {
+      "source": "/b/:id/:path*",
+      "destination": "/api/b?id=:id&path=:path*"
+    },
+    {
+      "source": "/:who/postID/:id/:token",
+      "destination": "/api/share?who=:who&id=:id&token=:token"
+    },
+    {
+      "source": "/:who/postID/:id",
+      "destination": "/api/share?who=:who&id=:id"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/engine/(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Content-Type",
+          "value": "application/octet-stream"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/engine/v1/manifest.json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=60"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)\\.apk",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.android.package-archive"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=600"
+        }
+      ]
+    },
+    {
+      "source": "/((?!codelab/).*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    }
+  ]
+}
