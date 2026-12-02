@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Signature Pad</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--text:#1c1c1e;--muted:#6b6b70;--line:#d9d7d0;--accent:#1c1c1e;--accent-text:#fff;--paper:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161617;--card:#212123;--text:#f2f2f3;--muted:#9a9aa0;--line:#38383c;--accent:#f2f2f3;--accent-text:#161617;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161617;--card:#212123;--text:#f2f2f3;--muted:#9a9aa0;--line:#38383c;--accent:#f2f2f3;--accent-text:#161617;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:16px}
+.wrap{max-width:640px;margin:0 auto}
+h1{font-size:22px;margin:8px 0 2px}
+p.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.pad{position:relative;background:var(--paper);border-radius:10px;border:1px dashed var(--line);touch-action:none}
+canvas{display:block;width:100%;height:220px;touch-action:none;cursor:crosshair}
+.hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#b5b3ab;pointer-events:none;font-size:15px}
+.baseline{position:absolute;left:5%;right:5%;bottom:48px;border-bottom:1px solid #d9d7d0;pointer-events:none}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.row label{font-size:13px;color:var(--muted)}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw.on{outline:2px solid var(--text);outline-offset:2px}
+input[type=range]{flex:1;min-width:100px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+button.b{font:inherit;font-weight:600;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+button.p{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+button.b:disabled{opacity:.4;cursor:not-allowed}
+.full{grid-column:1/-1}
+#msg{min-height:20px;margin-top:12px;font-size:13px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Signature Pad</h1>
+  <p class="sub">Draw your signature, then download it or copy it.</p>
+  <div class="card">
+    <div class="pad" id="pad">
+      <canvas id="c"></canvas>
+      <div class="baseline"></div>
+      <div class="hint" id="hint">Sign here</div>
+    </div>
+    <div class="row">
+      <label>Ink</label>
+      <button class="sw on" data-c="#111111" style="background:#111111" aria-label="Black"></button>
+      <button class="sw" data-c="#1d3fa8" style="background:#1d3fa8" aria-label="Blue"></button>
+      <button class="sw" data-c="#b3261e" style="background:#b3261e" aria-label="Red"></button>
+      <label style="margin-left:8px">Thickness</label>
+      <input type="range" id="w" min="1" max="8" step="0.5" value="3">
+    </div>
+    <div class="grid">
+      <button class="b" id="undo">Undo</button>
+      <button class="b" id="clear">Clear</button>
+      <button class="b p" id="png">Download PNG</button>
+      <button class="b p" id="pdf">Download PDF</button>
+      <button class="b full" id="copy">Copy to clipboard</button>
+    </div>
+    <div id="msg"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var cv=document.getElementById('c'),ctx=cv.getContext('2d'),hint=document.getElementById('hint'),msg=document.getElementById('msg');
+  var strokes=[],cur=null,color='#111111',dpr=Math.max(1,window.devicePixelRatio||1);
+  function say(t){msg.textContent=t}
+  function resize(){
+    var r=cv.getBoundingClientRect();
+    cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+    redraw();
+  }
+  function pos(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*dpr,y:(e.clientY-r.top)*dpr}}
+  function drawStroke(c,s,scale){
+    c.strokeStyle=s.color;c.fillStyle=s.color;c.lineCap='round';c.lineJoin='round';c.lineWidth=s.w*dpr*scale;
+    var p=s.pts;
+    if(p.length===1){c.beginPath();c.arc(p[0].x*scale,p[0].y*scale,c.lineWidth/2,0,Math.PI*2);c.fill();return}
+    c.beginPath();c.moveTo(p[0].x*scale,p[0].y*scale);
+    for(var i=1;i<p.length-1;i++){
+      var mx=(p[i].x+p[i+1].x)/2*scale,my=(p[i].y+p[i+1].y)/2*scale;
+      c.quadraticCurveTo(p[i].x*scale,p[i].y*scale,mx,my);
+    }
+    var l=p[p.length-1];c.lineTo(l.x*scale,l.y*scale);c.stroke();
+  }
+  function redraw(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    strokes.forEach(function(s){drawStroke(ctx,s,1)});
+    hint.style.display=strokes.length?'none':'flex';
+    var has=strokes.length>0;
+    ['undo','clear','png','pdf','copy'].forEach(function(id){document.getElementById(id).disabled=!has});
+  }
+  cv.addEventListener('pointerdown',function(e){
+    e.preventDefault();cv.setPointerCapture(e.pointerId);
+    cur={color:color,w:+document.getElementById('w').value,pts:[pos(e)]};
+    strokes.push(cur);redraw();
+  });
+  cv.addEventListener('pointermove',function(e){
+    if(!cur)return;e.preventDefault();
+    cur.pts.push(pos(e));redraw();
+  });
+  function end(){cur=null}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  document.getElementById('undo').onclick=function(){strokes.pop();redraw();say('')};
+  document.getElementById('clear').onclick=function(){strokes=[];redraw();say('')};
+  document.querySelectorAll('.sw').forEach(function(b){b.onclick=function(){
+    document.querySelectorAll('.sw').forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on');color=b.dataset.c;
+  }});
+
+  // Crop to the signature's bounds, transparent background
+  function bounds(){
+    var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    strokes.forEach(function(s){var pad=s.w*dpr;s.pts.forEach(function(p){
+      x0=Math.min(x0,p.x-pad);y0=Math.min(y0,p.y-pad);x1=Math.max(x1,p.x+pad);y1=Math.max(y1,p.y+pad)})});
+    var m=12*dpr;return {x:Math.max(0,x0-m),y:Math.max(0,y0-m),w:Math.min(cv.width,x1+m)-Math.max(0,x0-m),h:Math.min(cv.height,y1+m)-Math.max(0,y0-m)};
+  }
+  function cropCanvas(){
+    var b=bounds(),o=document.createElement('canvas');o.width=Math.ceil(b.w);o.height=Math.ceil(b.h);
+    var c=o.getContext('2d');c.drawImage(cv,b.x,b.y,b.w,b.h,0,0,b.w,b.h);return o;
+  }
+  function toBlob(o){return new Promise(function(r){o.toBlob(r,'image/png')})}
+  function save(name,blob){
+    var u=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u)},4000);say('Saved '+name);
+  }
+  document.getElementById('png').onclick=async function(){
+    var b=await toBlob(cropCanvas());save('signature.png',b);
+  };
+  document.getElementById('pdf').onclick=async function(){
+    try{
+      var o=cropCanvas(),jsPDF=window.jspdf.jsPDF;
+      // Draw on white for the PDF
+      var w=document.createElement('canvas');w.width=o.width;w.height=o.height;
+      var c=w.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,w.width,w.height);c.drawImage(o,0,0);
+      var wmm=Math.min(120,o.width/dpr*0.264583),hmm=wmm*o.height/o.width;
+      var pad=10,doc=new jsPDF({unit:'mm',format:[wmm+pad*2,hmm+pad*2],orientation:wmm>hmm?'l':'p'});
+      doc.addImage(w.toDataURL('image/png'),'PNG',pad,pad,wmm,hmm);
+      save('signature.pdf',new Blob([doc.output('arraybuffer')],{type:'application/pdf'}));
+    }catch(e){say('PDF library did not load. Try the PNG instead.')}
+  };
+  document.getElementById('copy').onclick=async function(){
+    try{
+      var b=await toBlob(cropCanvas());
+      await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);
+      say('Copied. Paste it into a document or chat.');
+    }catch(e){say('Copy is blocked in this view. Use Download PNG instead.')}
+  };
+  window.addEventListener('resize',function(){var s=strokes;resize();});
+  resize();
+})();
+</script>
+</body>
+</html>
