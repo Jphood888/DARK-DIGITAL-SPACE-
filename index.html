@@ -9,7 +9,7 @@
 /* Gate: if this person already has a DDS account, skip the landing and go straight to the site. */
 (function(){try{
  var q=new URLSearchParams(location.search),force=q.get("landing");
- var go=function(){var u="site.html"+(force?"":location.search)+location.hash;document.documentElement.style.visibility="hidden";location.replace(u)};
+ var go=function(){var u="site"+(force?"":location.search)+location.hash;document.documentElement.style.visibility="hidden";location.replace(u)};
  if(force)return;
  var d=null;try{d=JSON.parse(localStorage.getItem("ddsUserData")||"null")}catch(e){}
  var signed=!!(d&&(d.email||d.ddsNumber));
@@ -22,8 +22,8 @@
 <style>
 :root{--b:#2f8fff;--b2:#1d6fe0;--ink:#f4f8ff;--bg:#05070a;--s1:#0d1420;--s2:#141b29;--bd:#1a2333;--dim:#8794a8;--red:#e5334d;--cream:#f6f1e7}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow-x:hidden;min-height:100vh}
+html{scroll-behavior:smooth;overflow-x:clip;max-width:100%}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow-x:clip;max-width:100vw;min-height:100vh}
 .rings{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(120% 70% at 50% 0%,#0f2a55 0%,#071426 45%,#05070a 80%),repeating-radial-gradient(circle at 50% 30%,transparent 0 90px,rgba(47,143,255,.07) 90px 180px)}
 .rings:after{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 30%,transparent 0 90px,rgba(47,143,255,.08) 90px 180px);animation:rg 18s linear infinite;mask-image:radial-gradient(circle at 50% 30%,#000,transparent 75%)}
 @keyframes rg{to{transform:scale(1.3);opacity:.2}}
@@ -50,7 +50,7 @@ h1.big span:nth-child(2){animation-delay:.12s}h1.big span:nth-child(3){animation
 .btn:active{transform:scale(.96)}
 .btn.g{background:transparent;border:1.5px solid #2f8fff88;box-shadow:none}
 /* lanyard */
-.lan{position:relative;height:560px;margin:10px 0 0}
+.lan{position:relative;height:560px;margin:10px 0 0;overflow:hidden;contain:layout paint}
 .strap{position:absolute;left:50%;top:-10px;width:30px;margin-left:-15px;height:150px;background:linear-gradient(90deg,#1d6fe0,#3d9bff,#1d6fe0);z-index:1}
 .strap:after{content:"DDS · DDS · DDS";position:absolute;inset:0;writing-mode:vertical-rl;font:700 9px Inter;letter-spacing:.2em;color:#ffffff88;display:grid;place-items:center;text-align:center}
 .pivot{position:absolute;left:50%;top:130px;width:0;height:0;z-index:2}
@@ -157,7 +157,7 @@ h2.big b{color:var(--b)}
 .sh .btn{width:100%;margin-bottom:10px}
 .sh{overflow-y:auto}.sh>div{max-height:92vh;overflow-y:auto}
 .sh input,.sh textarea{width:100%;background:#0a1220;border:1px solid var(--bd);border-radius:14px;padding:14px;color:#fff;font:500 16px Inter,sans-serif;margin-bottom:10px;outline:0;resize:none}.sh input:focus,.sh textarea:focus{border-color:#2f8fff}
-.sw,.hw{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}.sw button,.hw button{flex:1;border:1px solid var(--bd);background:#0a1220;color:#b9c9e6;border-radius:99px;padding:11px 12px;font:600 14px Inter,sans-serif;cursor:pointer;transition:.2s}.hw button{flex:0 0 auto}.sw button.on,.hw button.on{background:#12305f;border-color:#2f8fff;color:#fff}
+.nt{color:#8fa5c8;font-size:13px;margin:0 0 12px}.gd{background:#0a1220;border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:10px;color:#b9c9e6;font-size:14px;line-height:1.5}.gd b{color:#fff}.gd ol{margin:8px 0 10px 18px;padding:0}.hdl{margin:8px 0}.hdl span{color:#8fa5c8;margin-right:6px}.hdl b{color:#6db1ff}.soc{display:flex;flex-wrap:wrap;gap:8px}.soc a{border:1px solid #2f8fff;border-radius:99px;padding:8px 14px;color:#fff;text-decoration:none;font-weight:600;font-size:13px;background:#12305f}.sw,.hw{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}.sw button,.hw button{flex:1;border:1px solid var(--bd);background:#0a1220;color:#b9c9e6;border-radius:99px;padding:11px 12px;font:600 14px Inter,sans-serif;cursor:pointer;transition:.2s}.hw button{flex:0 0 auto}.sw button.on,.hw button.on{background:#12305f;border-color:#2f8fff;color:#fff}
 .er{color:#ff7a8e;font-size:13px;min-height:0;margin:-2px 0 8px}.ck{stroke-dasharray:50;stroke-dashoffset:50;animation:ckd .6s .1s forwards}@keyframes ckd{to{stroke-dashoffset:0}}
 .btn.ld{opacity:.7;pointer-events:none}
 .ld-up{opacity:0;transform:translateY(26px);transition:.7s}.ld-up.in{opacity:1;transform:none}
@@ -165,7 +165,7 @@ h2.big b{color:var(--b)}
 @media(min-width:900px){
 .wrap{max-width:1120px;padding:0 32px}.cats{margin:0 -32px;padding:6px 32px 18px}
 .bar .wrap{height:72px}.bar img{width:44px;height:44px}.bar b{font-size:17px}
-.top2{max-width:1120px;margin:0 auto;padding:0 32px;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;min-height:calc(100vh - 72px)}
+.top2{max-width:1120px;margin:0 auto;padding:0 32px;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;min-height:min(calc(100vh - 72px),720px)}
 .top2 .wrap{max-width:none;padding:0}
 .top2 .hero{padding:20px 0}
 h1.big{font-size:clamp(80px,8.5vw,124px)}
@@ -259,7 +259,7 @@ h2.big{font-size:clamp(56px,6vw,84px)}
   <div class="st"><svg viewBox="0 0 62 62"><g class="pp1"><circle cx="26" cy="22" r="11" fill="#1d6fe0"/><path d="M6 56c0-13 9-19 20-19s20 6 20 19z" fill="#1d6fe0"/></g><circle cx="48" cy="14" r="10" fill="#e5334d"/><path d="M48 9v10M43 14h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><div><em>STEP 2</em><b>Signup</b><small>Use your DDS number to create your account. Pick a name and a password.</small></div></div>
   <div class="st"><svg viewBox="0 0 62 62"><circle cx="24" cy="31" r="14" fill="none" stroke="#1d6fe0" stroke-width="6"/><g class="kk"><rect x="34" y="28" width="24" height="7" rx="3" fill="#1d6fe0"/><rect x="46" y="35" width="5" height="9" rx="2" fill="#1d6fe0"/><rect x="54" y="35" width="4" height="7" rx="2" fill="#1d6fe0"/></g></svg><div><em>STEP 3</em><b>Login</b><small>Sign in any time and walk straight into Space. Your projects and bits are waiting.</small></div></div>
   <button class="btn" data-go="join">Create my account →</button>
-  <a class="lg" href="site.html?join=1">Already a member? <b>Log in</b></a>
+  <a class="lg" href="site?join=1">Already a member? <b>Log in</b></a>
  </div>
 </section>
 
@@ -275,38 +275,70 @@ h2.big{font-size:clamp(56px,6vw,84px)}
 
 <div class="sh" id="sh"><div id="shB">
 <h4>Sponsor Dark Digital Space</h4>
-<p>No account needed. Sponsor with your name, or stay anonymous. We will reach out to you.</p>
-<div class="sw"><button type="button" class="on" id="spN">With my name</button><button type="button" id="spA">Anonymous</button></div>
-<input id="spName" placeholder="Your name or company" autocomplete="name" maxlength="80">
-<input id="spCon" placeholder="Email or WhatsApp number" autocomplete="email" maxlength="120">
-<div class="hw" id="spHow"><button type="button" class="on">Money</button><button type="button">Services</button><button type="button">Promote DDS</button><button type="button">Other</button></div>
-<textarea id="spMsg" placeholder="Message (optional)" maxlength="800" rows="3"></textarea>
-<div class="er" id="spErr"></div>
-<button class="btn" id="spSend">Send sponsorship request</button><button class="btn g" id="shX" style="width:100%">Close</button>
+<p>No account needed. Choose how you would like to support us.</p>
+<div class="hw" id="spType"><button type="button" class="on" data-t="F">Financial</button><button type="button" data-t="P">Promote DDS</button></div>
+<div class="sw"><button type="button" class="on" id="spN">Sponsor publicly</button><button type="button" id="spA">Sponsor anonymously</button></div>
+<input id="spName" placeholder="Full name or organisation" autocomplete="name" maxlength="80">
+<input id="spCon" type="email" placeholder="Email address" autocomplete="email" maxlength="120">
+<div id="spF">
+<div class="hw" id="spAmt"><button type="button" data-v="1000">&#8358;1,000</button><button type="button" class="on" data-v="5000">&#8358;5,000</button><button type="button" data-v="10000">&#8358;10,000</button><button type="button" data-v="50000">&#8358;50,000</button></div>
+<input id="spCust" inputmode="numeric" placeholder="Or enter another amount (min &#8358;1,000)" maxlength="9">
+<textarea id="spMsg" placeholder="Message (optional)" maxlength="500" rows="2"></textarea>
+<div class="nt">You will pay securely with Paystack. A receipt is sent to your email.</div>
 </div>
-<div id="shOk" style="display:none;text-align:center;padding:10px 0 4px"><div class="okc"><svg viewBox="0 0 52 52" width="64" height="64"><circle cx="26" cy="26" r="24" fill="none" stroke="#2f8fff" stroke-width="3"/><path class="ck" d="M14 27l8 8 16-17" fill="none" stroke="#6db1ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4 style="margin-top:14px">Thank you</h4><p>We got your request and will contact you soon. Dreamers like you keep DDS free.</p><button class="btn g" id="shX2" style="width:100%">Close</button></div>
+<div id="spP" style="display:none">
+<div class="gd"><b>How it works</b><ol><li>Record a 30 to 60 second video, or write a post, about how you used DDS and why it is great.</li><li>Post it on any platform below and tag our handles.</li><li>Paste the link to your post here. We will share it on our pages.</li></ol>
+<div class="hdl"><span>Tag us</span><b>@DarkDigitalSpace</b> <b>#DarkDigitalSpace</b></div>
+<div class="soc" id="spSoc"></div></div>
+<input id="spLink" type="url" inputmode="url" placeholder="Link to your post (https://...)" maxlength="300">
+<textarea id="spMsg2" placeholder="Anything you want us to know (optional)" maxlength="500" rows="2"></textarea>
+</div>
+<div class="er" id="spErr"></div>
+<button class="btn" id="spSend">Pay with Paystack</button><button class="btn g" id="shX" style="width:100%">Close</button>
+</div>
+<div id="shOk" style="display:none;text-align:center;padding:10px 0 4px"><div class="okc"><svg viewBox="0 0 52 52" width="64" height="64"><circle cx="26" cy="26" r="24" fill="none" stroke="#2f8fff" stroke-width="3"/><path class="ck" d="M14 27l8 8 16-17" fill="none" stroke="#6db1ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4 style="margin-top:14px" id="okT">Thank you</h4><p id="okP"></p><button class="btn g" id="shX2" style="width:100%">Close</button></div>
 </div></div>
 
 <script>
 (function(){
-var go={join:"site.html?join=1",look:"site.html?skip=1",sponsor:"site.html?sponsor=1"};
+var go={join:"site?join=1",look:"site?skip=1",sponsor:"site?sponsor=1"};
 document.addEventListener("click",function(e){var t=e.target.closest("[data-go]");if(t){var b=t;b.style.opacity=.7;location.href=go[t.getAttribute("data-go")]}});
-var $=function(i){return document.getElementById(i)},anon=false,how="Money";
-$("spBtn").onclick=function(){$("shB").style.display="";$("shOk").style.display="none";$("sh").classList.add("open")};
+var $=function(i){return document.getElementById(i)},anon=false,type="F",amt=5000,MAIN="https://script.google.com/macros/s/AKfycbycBO8L9AoWMXs10vxmIiSk4RF3rvKpP07u3AvwFdJtEsOk2-PUTDjwTGW_6ul8D_aI/exec";
+var SOCIALS=[["YouTube","https://www.youtube.com/@DarkDigitalSpace"],["WhatsApp Channel","https://whatsapp.com/channel/0029VbAQP858kyyPVm8gDL0F"],["Facebook Group","https://facebook.com/groups/2205452993640363/"]];
+$("spSoc").innerHTML=SOCIALS.map(function(x){return '<a target="_blank" rel="noopener" href="'+x[1]+'">'+x[0]+'</a>'}).join("");
+function show(ok,t,p){$("shB").style.display=ok?"none":"";$("shOk").style.display=ok?"block":"none";if(ok){$("okT").textContent=t;$("okP").textContent=p}}
+$("spBtn").onclick=function(){show(false);$("sh").classList.add("open")};
 function cl(){$("sh").classList.remove("open")}$("shX").onclick=cl;$("shX2").onclick=cl;
 $("spN").onclick=function(){anon=false;$("spN").classList.add("on");$("spA").classList.remove("on");$("spName").style.display=""};
 $("spA").onclick=function(){anon=true;$("spA").classList.add("on");$("spN").classList.remove("on");$("spName").style.display="none"};
-[].slice.call($("spHow").children).forEach(function(b){b.onclick=function(){[].slice.call($("spHow").children).forEach(function(x){x.classList.remove("on")});b.classList.add("on");how=b.textContent}});
-$("spSend").onclick=function(){var nm=$("spName").value.trim(),co=$("spCon").value.trim(),ms=$("spMsg").value.trim(),er=$("spErr"),btn=$("spSend");er.textContent="";
- if(!anon&&!nm){er.textContent="Add your name, or choose Anonymous.";return}
- if(!co){er.textContent="Add an email or WhatsApp number so we can reach you.";return}
- btn.classList.add("ld");btn.textContent="Sending...";
- var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},15000);
- fetch("https://script.google.com/macros/s/AKfycbyXaEXU79_lgnL4IKXTURRG3ezn9F-XI1xK9q7mP_W1mgq6YmymGzqcwoekpAVrdwf2/exec",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"submitSponsor",anonymous:anon,name:nm,contact:co,how:how,message:ms}),signal:ctl.signal})
- .then(function(r){return r.json()}).then(function(j){clearTimeout(tm);if(j&&j.success){$("shB").style.display="none";$("shOk").style.display="block"}else throw new Error((j&&j.message)||"fail")})
- .catch(function(e){clearTimeout(tm);btn.classList.remove("ld");btn.textContent="Send sponsorship request";
-  var body="Name: "+(anon?"Anonymous":nm)+"\nContact: "+co+"\nHow: "+how+"\n\n"+ms;
-  er.innerHTML="Could not send right now. <a style='color:#6db1ff' href='mailto:darkdigitalspaceteam@gmail.com?subject="+encodeURIComponent("DDS sponsorship")+"&body="+encodeURIComponent(body)+"'>Send it by email instead</a>"})};
+function setType(t){type=t;[].slice.call($("spType").children).forEach(function(b){b.classList.toggle("on",b.getAttribute("data-t")==t)});$("spF").style.display=t=="F"?"":"none";$("spP").style.display=t=="P"?"":"none";$("spSend").textContent=t=="F"?"Pay with Paystack":"Submit my post";$("spErr").textContent=""}
+[].slice.call($("spType").children).forEach(function(b){b.onclick=function(){setType(b.getAttribute("data-t"))}});
+[].slice.call($("spAmt").children).forEach(function(b){b.onclick=function(){[].slice.call($("spAmt").children).forEach(function(x){x.classList.remove("on")});b.classList.add("on");amt=+b.getAttribute("data-v");$("spCust").value=""}});
+$("spCust").oninput=function(){this.value=this.value.replace(/\D/g,"");if(this.value){[].slice.call($("spAmt").children).forEach(function(x){x.classList.remove("on")});amt=+this.value}};
+function call(body){var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},20000);body.action="sponsor";
+ return fetch(MAIN,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),signal:ctl.signal}).then(function(r){return r.json()}).then(function(j){clearTimeout(tm);return j},function(e){clearTimeout(tm);throw e})}
+function fail(btn,label,msg,mail){btn.classList.remove("ld");btn.textContent=label;var er=$("spErr");er.textContent=msg||"";
+ if(mail)er.innerHTML=(msg?msg+" ":"")+"<a style='color:#6db1ff' href='mailto:darkdigitalspaceteam@gmail.com?subject="+encodeURIComponent("DDS sponsorship")+"'>Email us instead</a>"}
+$("spSend").onclick=function(){var nm=$("spName").value.trim(),em=$("spCon").value.trim(),er=$("spErr"),btn=$("spSend"),label=btn.textContent;er.textContent="";
+ if(!anon&&!nm){er.textContent="Add your name, or choose to sponsor anonymously.";return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){er.textContent="Add a valid email address.";return}
+ var req={anonymous:anon,name:nm,email:em};
+ if(type=="F"){if(!(amt>=1000)){er.textContent="The minimum amount is \u20a61,000.";return}req.op="init";req.amount=amt;req.message=$("spMsg").value.trim()}
+ else{var lk=$("spLink").value.trim();if(!/^https?:\/\/\S+\.\S+/i.test(lk)){er.textContent="Paste the link to your post (starting with https://).";return}req.op="promo";req.link=lk;req.message=$("spMsg2").value.trim()}
+ btn.classList.add("ld");btn.textContent=type=="F"?"Opening Paystack...":"Submitting...";
+ call(req).then(function(j){
+  if(!j||!j.success)throw new Error((j&&j.message)||"fail");
+  if(type=="F"){var u=j.data&&j.data.url;if(!u)throw new Error("fail");try{localStorage.setItem("ddsSpRef",j.data.reference)}catch(e){}location.href=u}
+  else{btn.classList.remove("ld");btn.textContent=label;show(true,"Thank you","We received your post. Once we review it, we will share it on our pages and tag you.")}
+ }).catch(function(e){fail(btn,label,(e&&e.message&&e.message!="fail"&&e.name!="AbortError")?e.message:"Could not reach us right now.",!(e&&e.message&&e.message!="fail"&&e.name!="AbortError"))})};
+/* return from Paystack */
+(function(){var m=/[?&]spref=(SPN-[A-Z0-9]+)/.exec(location.search);if(!m)return;var ref=m[1];history.replaceState(null,"",location.pathname+"?landing=1");
+ show(true,"Confirming payment","Please wait a moment...");$("sh").classList.add("open");var n=0;
+ (function t(){call({op:"verify",ref:ref}).then(function(j){var st=j&&j.data&&j.data.state;
+  if(st=="paid")show(true,"Thank you","Your sponsorship was received. A receipt has been sent to your email. You help keep DDS free for every creator.");
+  else if(st=="failed"||st=="missing")show(true,"Payment not completed","No money was taken. You can try again any time.");
+  else if(++n<6)setTimeout(t,3000);else show(true,"Still confirming","Your payment is being confirmed. You will get an email once it is done.")
+ }).catch(function(){if(++n<6)setTimeout(t,3000);else show(true,"Still confirming","Your payment is being confirmed. You will get an email once it is done.")})})()})();
 /* auto-scrolling maker strip */
 (function(){var c=document.querySelector(".cats");if(!c||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
 var kids=[].slice.call(c.children);kids.forEach(function(k){var n=k.cloneNode(true);n.setAttribute("aria-hidden","true");c.appendChild(n)});
@@ -335,7 +367,8 @@ function step(dt){
  var acc=-W2*Math.sin(a/R)*R-drg*w+breeze*W2*.55;
  w+=acc*dt;a+=w*dt;
  if(a>58){a=58;w*=-.3}if(a<-58){a=-58;w*=-.3}}
-function frame(t){var dt=Math.min(.05,(t-last)/1000);last=t;tt+=dt;var n=4;for(var i=0;i<n;i++)step(dt/n);sw.style.transform="rotate("+a.toFixed(3)+"deg)";requestAnimationFrame(frame)}
+function frame(t){var dt=Math.min(.05,(t-last)/1000);last=t;tt+=dt;var n=4;for(var i=0;i<n;i++)step(dt/n);sw.style.transform="rotate("+a.toFixed(3)+"deg)";if(vis)requestAnimationFrame(frame);else running=false}
+var vis=true,running=true;try{new IntersectionObserver(function(es){vis=es[0].isIntersecting;if(vis&&!running){running=true;last=performance.now();requestAnimationFrame(frame)}}).observe(document.getElementById("lan"))}catch(e){}
 w=26;requestAnimationFrame(frame);
 var lan=document.getElementById("lan");
 function ang(x){var r=lan.getBoundingClientRect();var dx=x-(r.left+r.width/2);return Math.max(-40,Math.min(40,dx/4))}
