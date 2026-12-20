@@ -33,8 +33,8 @@ module.exports = async (req, res) => {
     const q = action === 'previewRaw' ? 't=' : 'id=';
     const r = await fetch(CODELAB + '?action=' + action + '&' + q + encodeURIComponent(id), { redirect: 'follow' });
     const d = await r.json();
-    if (!d.success) { res.statusCode = 404; res.setHeader('Cache-Control', 'no-store'); return res.end(page('Link unavailable', d.message || 'Not found')); }
-    res.setHeader('Cache-Control', kind === 'preview' ? 'no-store' : 's-maxage=60, stale-while-revalidate=300');
+    if (!d.success) { res.statusCode = 404; res.setHeader('Cache-Control', 'no-store'); return res.end(page('Nothing to show yet', d.message || 'This project is not available right now.')); }
+    res.setHeader('Cache-Control', kind === 'preview' ? 'no-store' : 's-maxage=600, stale-while-revalidate=86400');
     res.statusCode = 200;
     res.end(d.html);
   } catch (e) {
