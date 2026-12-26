@@ -2,6 +2,10 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/app/:alias/:slug",
+      "destination": "/app.html"
+    },
+    {
       "source": "/codelab/preview/:alias/:project/:id",
       "destination": "/api/codelab?k=preview&id=:id"
     },
