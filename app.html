@@ -35,10 +35,10 @@ function show(a){
   var cur=a.versions&&a.versions[0];if(!cur){nf();return;}
   document.title=a.name+' · DDS';
   var h='<div class="hero"><div class="ic" style="'+(a.icon?'background-image:url('+esc(a.icon)+')':'background:'+esc(a.color||'#2f8fff'))+'"></div><h1>'+esc(a.name)+'</h1><div class="by">by @'+esc(a.alias)+'</div><span class="ver">Version '+esc(cur.v)+'</span></div>';
-  h+='<a class="btn" id="dl" href="'+esc(cur.url)+'"><span class="sp"></span><span id="dt">Install on Android</span></a>';
+  h+='<a class="btn" id="dl" href="/app/'+esc(a.alias)+'/'+esc(a.slug)+'/download"><span class="sp"></span><span id="dt">Install on Android</span></a>';
   h+='<div class="card"><h2>HOW TO INSTALL</h2><div class="st"><i>1</i><div>Tap <b>Install on Android</b>. If Chrome says "File might be harmful", tap <b>Download anyway</b>. This is normal for apps outside the Play Store.</div></div><div class="st"><i>2</i><div>Open the downloaded file. If Android asks, allow your browser to install apps.</div></div><div class="st"><i>3</i><div>Tap <b>Install</b>, then <b>Open</b>.</div></div></div>';
   h+='<div class="card"><h2>SCAN TO GET IT ON ANOTHER PHONE</h2><div class="qr" id="qr"></div></div>';
-  if(a.versions.length>1){h+='<div class="card"><h2>OLDER VERSIONS</h2>';a.versions.slice(1).forEach(function(x){h+='<div class="vr"><div>Version '+esc(x.v)+'<br><small>'+esc(String(x.date||'').slice(0,10))+'</small></div><a href="'+esc(x.url)+'">Download</a></div>';});h+='</div>';}
+  if(a.versions.length>1){h+='<div class="card"><h2>OLDER VERSIONS</h2>';a.versions.slice(1).forEach(function(x,n){h+='<div class="vr"><div>Version '+esc(x.v)+'<br><small>'+esc(String(x.date||'').slice(0,10))+'</small></div><a href="/app/'+esc(a.alias)+'/'+esc(a.slug)+'/download?v='+(n+1)+'">Download</a></div>';});h+='</div>';}
   v.innerHTML=h;
   try{new QRCode(document.getElementById('qr'),{text:location.href,width:150,height:150});}catch(e){}
   document.getElementById('dl').addEventListener('click',function(){var b=this,t=document.getElementById('dt');b.classList.add('ld');t.textContent='Starting download…';setTimeout(function(){b.classList.remove('ld');t.textContent='Install on Android';},3500);});
