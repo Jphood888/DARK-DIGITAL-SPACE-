@@ -2,8 +2,12 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/app/:alias/:slug/download",
+      "destination": "/api/apkdl?alias=:alias&app=:slug"
+    },
+    {
       "source": "/app/:alias/:slug",
-      "destination": "/app.html"
+      "destination": "/app"
     },
     {
       "source": "/codelab/preview/:alias/:project/:id",
