@@ -18,6 +18,7 @@ h1{font-size:26px;margin:0 0 4px}.by{color:var(--mu);font-size:14px}.ver{display
 .qr{display:flex;justify-content:center;padding:12px;background:#fff;border-radius:14px;width:max-content;margin:6px auto 0}
 .vr{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.vr:first-of-type{border-top:0}.vr a{color:#7cc0ff;font-weight:700;text-decoration:none}.vr small{color:var(--mu)}
 .sk{background:linear-gradient(90deg,#101a30,#17243f,#101a30);background-size:200% 100%;animation:s 1.2s linear infinite;border-radius:10px}@keyframes s{to{background-position:-200% 0}}
+.sh{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.sh button,.sh a{padding:12px;border-radius:12px;border:1px solid var(--line);background:#16233b;color:#cfe3ff;font-size:14px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}.sh button:active{transform:scale(.96)}.dn{background:#14263f;border:1px solid #2f8fff55;border-radius:14px;padding:12px;margin-top:16px;font-size:14px;color:#cfe3ff;line-height:1.45}
 .nf{text-align:center;padding:60px 10px;color:var(--mu)}
 .ft{text-align:center;color:var(--mu);font-size:12px;margin-top:26px}
 </style></head><body><div class="w">
@@ -37,10 +38,20 @@ function show(a){
   var h='<div class="hero"><div class="ic" style="'+(a.icon?'background-image:url('+esc(a.icon)+')':'background:'+esc(a.color||'#2f8fff'))+'"></div><h1>'+esc(a.name)+'</h1><div class="by">by @'+esc(a.alias)+'</div><span class="ver">Version '+esc(cur.v)+'</span></div>';
   h+='<a class="btn" id="dl" href="/app/'+esc(a.alias)+'/'+esc(a.slug)+'/download"><span class="sp"></span><span id="dt">Install on Android</span></a>';
   h+='<div class="card"><h2>HOW TO INSTALL</h2><div class="st"><i>1</i><div>Tap <b>Install on Android</b>. If Chrome says "File might be harmful", tap <b>Download anyway</b>. This is normal for apps outside the Play Store.</div></div><div class="st"><i>2</i><div>Open the downloaded file. If Android asks, allow your browser to install apps.</div></div><div class="st"><i>3</i><div>Tap <b>Install</b>, then <b>Open</b>.</div></div></div>';
-  h+='<div class="card"><h2>SCAN TO GET IT ON ANOTHER PHONE</h2><div class="qr" id="qr"></div></div>';
+  var desk=!/Android/i.test(navigator.userAgent);
+  if(desk)h+='<div class="dn">💻 This is a <b>phone app (Android)</b>. It cannot install on a laptop. Scan the code below with your phone, or send the link to yourself.</div>';
+  h+='<div class="card"><h2>'+(desk?'SEND IT TO YOUR PHONE':'SHARE THIS APP')+'</h2><div class="qr" id="qr"></div><div class="sh"><button id="cp">Copy link</button><button id="nsh">Share…</button><a id="wa" target="_blank" rel="noopener">WhatsApp</a><a id="tg" target="_blank" rel="noopener">Telegram</a><a id="em">Email</a></div></div>';
   if(a.versions.length>1){h+='<div class="card"><h2>OLDER VERSIONS</h2>';a.versions.slice(1).forEach(function(x,n){h+='<div class="vr"><div>Version '+esc(x.v)+'<br><small>'+esc(String(x.date||'').slice(0,10))+'</small></div><a href="/app/'+esc(a.alias)+'/'+esc(a.slug)+'/download?v='+(n+1)+'">Download</a></div>';});h+='</div>';}
   v.innerHTML=h;
-  try{new QRCode(document.getElementById('qr'),{text:location.href,width:150,height:150});}catch(e){}
+  try{new QRCode(document.getElementById('qr'),{text:location.href,width:desk?200:150,height:desk?200:150});}catch(e){}
+  var L=location.href,T=a.name+' on DDS';
+  document.getElementById('wa').href='https://wa.me/?text='+encodeURIComponent(T+' '+L);
+  document.getElementById('tg').href='https://t.me/share/url?url='+encodeURIComponent(L)+'&text='+encodeURIComponent(T);
+  document.getElementById('em').href='mailto:?subject='+encodeURIComponent(T)+'&body='+encodeURIComponent(L);
+  var cp=document.getElementById('cp');cp.addEventListener('click',function(){function ok(){cp.textContent='Copied ✓';setTimeout(function(){cp.textContent='Copy link';},1800);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(L).then(ok,function(){fb();});}else fb();
+    function fb(){var i=document.createElement('textarea');i.value=L;document.body.appendChild(i);i.select();try{document.execCommand('copy');}catch(e){}i.remove();ok();}});
+  var ns=document.getElementById('nsh');if(!navigator.share)ns.style.display='none';else ns.addEventListener('click',function(){navigator.share({title:T,url:L})['catch'](function(){});});
   document.getElementById('dl').addEventListener('click',function(){var b=this,t=document.getElementById('dt');b.classList.add('ld');t.textContent='Starting download…';setTimeout(function(){b.classList.remove('ld');t.textContent='Install on Android';},3500);});
 }
 if(!alias||!app){nf();return;}
