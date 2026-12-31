@@ -20,7 +20,8 @@ const isTool = (req) => {
 module.exports = async (req, res) => {
   const kind = String(req.query.k || '');
   const id = String(req.query.id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80);
-  const action = kind === 'preview' ? 'previewRaw' : kind === 'p' ? 'siteRaw' : '';
+  const action = kind === 'preview' ? 'previewRaw' : (kind === 'p' || kind === 'ps') ? 'siteRaw' : '';
+  const slugQ = kind === 'ps' ? '&alias=' + encodeURIComponent(String(req.query.alias || '').slice(0, 60)) + '&slug=' + encodeURIComponent(String(req.query.slug || '').slice(0, 60)) : '';
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   // The page is made by a member. "sandbox" gives it its own empty origin so it can never read darkdigitalspace.com.ng data.
   res.setHeader('Content-Security-Policy', 'sandbox allow-scripts allow-forms allow-popups allow-modals allow-pointer-lock');
@@ -28,10 +29,10 @@ module.exports = async (req, res) => {
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Vary', 'Sec-Fetch-Dest, User-Agent');
   if (isTool(req)) { res.statusCode = 200; res.setHeader('Cache-Control', 'no-store'); return res.end(page('Protected project', PROTECT)); }
-  if (!action || !id) { res.statusCode = 404; return res.end(page('Not found', 'This link is not valid.')); }
+  if (!action || (!id && kind !== 'ps')) { res.statusCode = 404; return res.end(page('Not found', 'This link is not valid.')); }
   try {
     const q = action === 'previewRaw' ? 't=' : 'id=';
-    const r = await fetch(CODELAB + '?action=' + action + '&' + q + encodeURIComponent(id), { redirect: 'follow' });
+    const r = await fetch(CODELAB + '?action=' + action + '&' + q + encodeURIComponent(id) + slugQ, { redirect: 'follow' });
     const d = await r.json();
     if (!d.success) { res.statusCode = 404; res.setHeader('Cache-Control', 'no-store'); return res.end(page('Nothing to show yet', d.message || 'This project is not available right now.')); }
     res.setHeader('Cache-Control', kind === 'preview' ? 'no-store' : 's-maxage=600, stale-while-revalidate=86400');
