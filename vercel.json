@@ -14,6 +14,10 @@
       "destination": "/api/codelab?k=preview&id=:id"
     },
     {
+      "source": "/p/:alias/:project",
+      "destination": "/api/codelab?k=ps&alias=:alias&slug=:project"
+    },
+    {
       "source": "/codelab/p/:alias/:project/:id",
       "destination": "/api/codelab?k=p&id=:id"
     },
