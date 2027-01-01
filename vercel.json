@@ -87,7 +87,7 @@
       ]
     },
     {
-      "source": "/((?!codelab/).*)",
+      "source": "/((?!codelab/|p/).*)",
       "headers": [
         {
           "key": "X-Content-Type-Options",
