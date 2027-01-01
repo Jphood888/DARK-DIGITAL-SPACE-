@@ -1942,7 +1942,7 @@ function startLive(o) {
     if (ended) return; ended = true; running = false; clearTimeout(pendingTimer); keysDown = {};
     if (worker) { try { worker.terminate(); } catch (e) { } worker = null; } if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch (e) { } blobUrl = null; }
     doc.removeEventListener('keydown', kd); doc.removeEventListener('keyup', ku); doc.removeEventListener('visibilitychange', vis);
-    if (info.stopped) setState('Stopped', '#d29922'); else if (info.exception || info.internal) setState('Runtime error', '#ff7b72'); else if (info.exit) setState('Ended: exit code ' + info.exit, '#d29922'); else setState(frames ? 'Completed (' + frames + ' frames)' : 'Completed', '#7ee787');
+    try { stopB.textContent = '▶ Play'; } catch (e) { } if (info.stopped) setState('Stopped', '#d29922'); else if (info.exception || info.internal) setState('Runtime error', '#ff7b72'); else if (info.exit) setState('Ended: exit code ' + info.exit, '#d29922'); else setState(frames ? 'Completed (' + frames + ' frames)' : 'Completed', '#7ee787');
     fpsEl.textContent = frames ? frames + ' frames · ' + ((Date.now() - startedAt) / 1000).toFixed(1) + ' s' : '';
     if (o.onEnd) o.onEnd(info);
   }
@@ -1969,7 +1969,7 @@ function startLive(o) {
   }
   function vis() { if (ended) return; paused = doc.hidden; if (paused) setState('Paused (app in background)', '#d29922'); else { setState('Running interactively'); lastTick = performance.now(); } }
   doc.addEventListener('visibilitychange', vis);
-  stopB.onclick = function () { if (!ended) finish({ stopped: true }); };
+  stopB.onclick = function () { if (ended) { restartB.onclick(); return; } finish({ stopped: true }); };
   restartB.onclick = function () { if (!ended) finish({ stopped: true }); cleanup(); var c = startLive(o); mount.__ddsCleanup = c.stop; mount.__live = c; };
   function cleanup() { doc.removeEventListener('keydown', kd); doc.removeEventListener('keyup', ku); doc.removeEventListener('visibilitychange', vis); }
 
@@ -4107,7 +4107,7 @@ SW.start=function(o){
     if(ended)return;ended=true;running=false;
     if(worker){try{worker.terminate()}catch(e){}worker=null}if(blobUrl){try{URL.revokeObjectURL(blobUrl)}catch(e){}blobUrl=null}
     doc.removeEventListener('keydown',kd);doc.removeEventListener('keyup',ku);
-    if(info.stopped)setState('Stopped','#d29922');else if(info.error)setState('Runtime error','#ff7b72');else setState('Finished','#7ee787');
+    try{stopB.textContent='▶ Play'}catch(e){}if(info.stopped)setState('Stopped','#d29922');else if(info.error)setState('Runtime error','#ff7b72');else setState('Finished','#7ee787');
     if(o.onEnd)o.onEnd(info);
   }
   function onMsg(e){
@@ -4130,7 +4130,7 @@ SW.start=function(o){
     running=true;setState('Running','#7ee787');startedAt=Date.now();
     worker.postMessage({t:'init',canvas:off,js:o.js},[off]);
   }
-  stopB.onclick=function(){finish({stopped:true})};
+  stopB.onclick=function(){if(ended){restartB.onclick();return}finish({stopped:true})};
   restartB.onclick=function(){if(o.onRestart)o.onRestart()};
   /* full screen: the picture fills the screen, buttons stay at the bottom */
   var boxCss0=box.getAttribute('style'),full=false;
