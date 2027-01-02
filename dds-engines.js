@@ -1,3 +1,4 @@
+
 /* dds-run.js — DDS CodeLab execution helper (analysis, honest status report, graphics player).
    Pure helper: it does not run code itself. It is pasted INLINE into DDS Codelab V6.html and used by APP.runOnline. */
 (function (root) {
@@ -1952,7 +1953,7 @@ function startLive(o) {
     gfx.frames[0].cmds = cmds.map(function (c) { return c.split(','); }); o.draw(ctx, gfx, 0);
     for (var i = 0; i < cmds.length; i++) if (cmds[i].charCodeAt(0) === 98 && cmds[i].charCodeAt(1) === 44) { var p = cmds[i].split(','); beep(+p[1], +p[2]); }
   }
-  function sendTick() { if (!worker || ended) return; if (paused) { pendingTimer = setTimeout(sendTick, 100); return; } worker.postMessage({ t: 'tick', snap: snapshot() }); }
+  function sendTick() { if (!worker || ended) return; if (paused || userPaused) { pendingTimer = setTimeout(sendTick, 100); return; } worker.postMessage({ t: 'tick', snap: snapshot() }); }
   function onMsg(e) {
     var m = e.data;
     switch (m.t) {
@@ -1969,7 +1970,7 @@ function startLive(o) {
   }
   function vis() { if (ended) return; paused = doc.hidden; if (paused) setState('Paused (app in background)', '#d29922'); else { setState('Running interactively'); lastTick = performance.now(); } }
   doc.addEventListener('visibilitychange', vis);
-  stopB.onclick = function () { if (ended) { restartB.onclick(); return; } finish({ stopped: true }); };
+  var userPaused = false; stopB.onclick = function () { if (ended) { restartB.onclick(); return; } userPaused = !userPaused; stopB.textContent = userPaused ? '▶ Continue' : '■ Stop'; setState(userPaused ? 'Stopped' : 'Running interactively', userPaused ? '#d29922' : '#7ee787'); };
   restartB.onclick = function () { if (!ended) finish({ stopped: true }); cleanup(); var c = startLive(o); mount.__ddsCleanup = c.stop; mount.__live = c; };
   function cleanup() { doc.removeEventListener('keydown', kd); doc.removeEventListener('keyup', ku); doc.removeEventListener('visibilitychange', vis); }
 
@@ -4070,7 +4071,7 @@ SW.start=function(o){
   var worker=null,blobUrl=null,running=false,ended=false,W=300,H=150,down=false,startedAt=Date.now(),sx=0,sy=0,moved=false;
   function setState(t,c){stateEl.textContent=t;stateEl.style.color=c||'#7ee787'}
   function say(s,err){if(!s)return;con.style.display='block';con.appendChild(el('span',err?'color:#ff7b72':'',s));while(con.childNodes.length>400)con.removeChild(con.firstChild);con.scrollTop=con.scrollHeight}
-  function post(m){if(worker&&!ended)worker.postMessage(m)}
+  var userP=false;function post(m){if(userP&&m.t!=='resume'&&m.t!=='pause')return;if(worker&&!ended)worker.postMessage(m)}
   /* keys */
   var VKS={ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40,' ':32,Enter:10,Escape:27,Backspace:8,Tab:9,Shift:16,Control:17,Alt:18,Delete:127,Home:36,End:35,PageUp:33,PageDown:34};
   function vkOf(e){if(VKS[e.key]!==undefined)return VKS[e.key];if(e.key&&e.key.length===1){var c=e.key.toUpperCase().charCodeAt(0);if(/[A-Z0-9]/.test(e.key.toUpperCase()))return c;var map={',':44,'.':46,'/':47,';':59,'=':61,'-':45,'[':91,']':93,'\\':92,"'":222,'`':192};return map[e.key]||0}return 0}
@@ -4122,7 +4123,7 @@ SW.start=function(o){
     }
   }
   function boot(){
-    var src='var __rt=('+__ddsSwingRT.toString()+')(self);self.onmessage=function(e){var m=e.data;if(m.t===\'init\'){__rt.$setCanvas(m.canvas);try{(new Function(\'$A\',m.js))(__rt)}catch(err){self.postMessage({t:\'err\',s:\'DDS Swing internal error: \'+(err&&err.message)+\'\\n\'});}}else __rt.$onMessage(m)};';
+    var src='var __pz=false,__q=[],__off=0,__pt=0,__dn=Date.now.bind(Date),__pn=performance.now.bind(performance),__st=self.setTimeout.bind(self),__ra=self.requestAnimationFrame?self.requestAnimationFrame.bind(self):null;Date.now=function(){return __dn()-__off-(__pz?__dn()-__pt:0)};performance.now=function(){return __pn()-__off-(__pz?__pn()-__pt:0)};self.setTimeout=function(f,ms){var a=[].slice.call(arguments,2);return __st(function(){if(__pz){__q.push(function(){if(typeof f===\'function\')f.apply(null,a)});return}if(typeof f===\'function\')f.apply(null,a)},ms)};if(__ra)self.requestAnimationFrame=function(f){return __ra(function(t){if(__pz){__q.push(function(){f(t)});return}f(t)})};function __pause(on){if(on){if(!__pz){__pz=true;__pt=__dn()}}else if(__pz){__off+=__dn()-__pt;__pz=false;var q=__q;__q=[];q.forEach(function(f){__st(f,0)})}}var __rt=('+__ddsSwingRT.toString()+')(self);self.onmessage=function(e){var m=e.data;if(m.t===\'pause\'){__pause(true);return}if(m.t===\'resume\'){__pause(false);return}if(m.t===\'init\'){__rt.$setCanvas(m.canvas);try{(new Function(\'$A\',m.js))(__rt)}catch(err){self.postMessage({t:\'err\',s:\'DDS Swing internal error: \'+(err&&err.message)+\'\\n\'});}}else __rt.$onMessage(m)};';
     blobUrl=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
     worker=new Worker(blobUrl);worker.onmessage=onMsg;
     worker.onerror=function(e){say('Error: '+(e.message||'worker failed')+'\n',true);finish({error:String(e.message||'worker error')})};
@@ -4130,7 +4131,7 @@ SW.start=function(o){
     running=true;setState('Running','#7ee787');startedAt=Date.now();
     worker.postMessage({t:'init',canvas:off,js:o.js},[off]);
   }
-  stopB.onclick=function(){if(ended){restartB.onclick();return}finish({stopped:true})};
+  stopB.onclick=function(){if(ended){restartB.onclick();return}if(!userP){post({t:'pause'});userP=true;stopB.textContent='▶ Continue';setState('Stopped','#d29922')}else{userP=false;post({t:'resume'});stopB.textContent='■ Stop';setState('Running','#7ee787')}};
   restartB.onclick=function(){if(o.onRestart)o.onRestart()};
   /* full screen: the picture fills the screen, buttons stay at the bottom */
   var boxCss0=box.getAttribute('style'),full=false;
