@@ -1,0 +1,1 @@
+(function(){try{var q=new URLSearchParams(location.search);if(q.get("join")||q.get("sponsor")){var t=setInterval(function(){if(typeof openAuth==="function"&&typeof isSignedIn!=="undefined"){clearInterval(t);if(!isSignedIn)setTimeout(openAuth,700)}},300);setTimeout(function(){clearInterval(t)},8000)}}catch(e){}})();

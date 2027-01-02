@@ -107,5 +107,8 @@
         }
       ]
     }
-  ]
+  ],
+  "installCommand": "npm install --no-audit --no-fund || true",
+  "buildCommand": "node build.js",
+  "outputDirectory": "."
 }

@@ -1,0 +1,1 @@
+(function(){try{var e=document.querySelector(".site-foot");if(!e||!window.IntersectionObserver)return;new IntersectionObserver(function(t){document.body.classList.toggle("foot-in",t[0].isIntersecting)},{threshold:.15}).observe(e)}catch(t){}})();

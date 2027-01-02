@@ -1,0 +1,1 @@
+(function(){var n=Date.now(),t=document.getElementById("bootSplash"),e=0;function o(){!t||e||(e=1,setTimeout(function(){t.classList.add("out"),setTimeout(function(){t.parentNode&&t.parentNode.removeChild(t)},650)},Math.max(0,1100-(Date.now()-n))))}window.addEventListener("load",o),setTimeout(o,4500)})();

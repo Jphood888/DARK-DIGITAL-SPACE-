@@ -1,0 +1,1 @@
+try{console.log("%cDDS SYSTEM","font:800 28px sans-serif;color:#2f8fff");console.log("%cThe DDS system and its code are a licensed facility of Dark Digital Space. Copying, breaching or analysing it without permission violates our Terms and may lead to legal action.","font:600 13px sans-serif;color:#ff5a5a")}catch(e){}
